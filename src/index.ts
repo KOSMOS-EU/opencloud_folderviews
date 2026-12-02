@@ -14,6 +14,7 @@ import PreviewPanel from './components/PreviewPanel.vue'
 import { isPreviewSupported } from './composables/usePreviewSupport'
 import { getPreferenceDefinitions, useFolderviewSettings, registerAktzSortToggle } from './composables/useFolderviewSettings'
 import { prefixResources, getFileReference } from './composables/useFileReference'
+import { useMetadataColumns } from './composables/useMetadataColumns'
 import { getNextLevelInfo, findNextAvailableNumber, extractChildNumber, formatAzNumber } from './composables/azFormat'
 import RenameAzModal from './components/RenameAzModal.vue'
 import CreateFolderAzModal from './components/CreateFolderAzModal.vue'
@@ -120,6 +121,8 @@ export default defineWebApplication({
     }
 
     // Extensions: folder views + aktenzeichen preference toggle
+    const metadataColumns = useMetadataColumns()
+
     const extensions = computed(() => [
       {
         id: 'com.kosmos-eu.folderviews.folder-view.resource-tree',
@@ -561,7 +564,9 @@ export default defineWebApplication({
             f.name === 'name' ? { ...f, prop: '_originalName' } : f
           )
         }
-      }
+      },
+      // Metadata columns of the files table from the folder type schema (.views/<type>.viewtype, "columns")
+      ...(metadataColumns.extensions as any[])
     ])
 
     // Extension points
